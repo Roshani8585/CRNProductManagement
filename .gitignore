@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+Logs/
+TestResults/
+
+*.user
+*.suo
+*.cache
+
+appsettings.Development.json
+
+DockerData/
+
+coverage/
+
+publish/
