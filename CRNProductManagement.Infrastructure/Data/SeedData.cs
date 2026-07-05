@@ -1,53 +1,49 @@
-﻿using CRNProductManagement.Application.Common.Constants;
-using CRNProductManagement.Domain.Entities;
+﻿using CRNProductManagement.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace CRNProductManagement.Infrastructure.Data;
+namespace CRNProductManagement.Infrastructure.Identity;
 
 public static class SeedData
 {
-    public static async Task InitializeAsync(
-        UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+    public static async Task SeedAdminAsync(IServiceProvider serviceProvider)
     {
-        // Create Roles
-        if (!await roleManager.RoleExistsAsync(RoleConstants.Admin))
+        var roleManager =
+            serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+        var userManager =
+            serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        // Create Admin role
+        if (!await roleManager.RoleExistsAsync("Admin"))
         {
             await roleManager.CreateAsync(
-                new IdentityRole(RoleConstants.Admin));
+                new IdentityRole("Admin"));
         }
 
-        if (!await roleManager.RoleExistsAsync(RoleConstants.User))
+        // Create Admin user
+        var user =
+            await userManager.FindByEmailAsync("admin@crn.com");
+
+        if (user == null)
         {
-            await roleManager.CreateAsync(
-                new IdentityRole(RoleConstants.User));
-        }
-
-        // Create Admin User
-        var adminEmail = "admin@crn.com";
-
-        var adminUser =
-            await userManager.FindByEmailAsync(adminEmail);
-
-        if (adminUser == null)
-        {
-            adminUser = new ApplicationUser
+            user = new ApplicationUser
             {
-                FullName = "System Admin",
-                Email = adminEmail,
-                UserName = adminEmail
+                UserName = "admin@crn.com",
+                Email = "admin@crn.com",
+                EmailConfirmed = true
             };
 
             var result =
                 await userManager.CreateAsync(
-                    adminUser,
+                    user,
                     "Admin@123");
 
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(
-                    adminUser,
-                    RoleConstants.Admin);
+                    user,
+                    "Admin");
             }
         }
     }

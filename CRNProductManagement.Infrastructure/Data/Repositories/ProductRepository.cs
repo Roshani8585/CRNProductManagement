@@ -20,17 +20,23 @@ public class ProductRepository
     string? sortBy,
     string? createdBy)
     {
-        IQueryable<Product> query = _context.Products.AsNoTracking();
+        IQueryable<Product> query =
+            _context.Products
+                .Include(x => x.Items)
+                .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             query = query.Where(x =>
                 x.ProductName.Contains(search));
         }
+
         if (!string.IsNullOrWhiteSpace(createdBy))
         {
-            query = query.Where(x => x.CreatedBy.Contains(createdBy));
+            query = query.Where(x =>
+                x.CreatedBy.Contains(createdBy));
         }
+
         query = sortBy?.ToLower() switch
         {
             "productname" => query.OrderBy(x => x.ProductName),
@@ -38,12 +44,14 @@ public class ProductRepository
             _ => query.OrderBy(x => x.Id)
         };
 
-        int totalRecords = await query.CountAsync();
+        int totalRecords =
+            await query.CountAsync();
 
-        var products = await query
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
+        var products =
+            await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
 
         return (products, totalRecords);
     }

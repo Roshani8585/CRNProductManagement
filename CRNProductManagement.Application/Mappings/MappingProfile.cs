@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using CRNProductManagement.Application.DTOs.Item;
 using CRNProductManagement.Application.DTOs.Product;
 using CRNProductManagement.Domain.Entities;
 
@@ -13,5 +14,8 @@ public class MappingProfile : Profile
         CreateMap<CreateProductRequest, Product>();
 
         CreateMap<UpdateProductRequest, Product>();
+        CreateMap<Item, ItemResponse>();
+
+        CreateMap<Product, ProductResponse>();
     }
 }

@@ -1,10 +1,11 @@
 ﻿using CRNProductManagement.Domain.Common;
+using CRNProductManagement.Domain.Entities;
 
-namespace CRNProductManagement.Domain.Entities;
-
-public class Product : BaseEntity
+public class Product:BaseEntity
 {
+
     public string ProductName { get; set; } = string.Empty;
 
-    public ICollection<Item> Items { get; set; } = new List<Item>();
+    public ICollection<Item> Items { get; set; }
+        = new List<Item>();
 }

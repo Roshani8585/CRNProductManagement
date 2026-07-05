@@ -42,22 +42,37 @@ public class ProductService : IProductService
         return _mapper.Map<ProductResponse>(product);
     }
 
-    public async Task<int> CreateAsync(CreateProductRequest request)
+    public async Task<int> CreateAsync(
+      CreateProductRequest request)
     {
         var product = new Product
         {
             ProductName = request.ProductName,
-            CreatedBy = "Admin"
+            CreatedBy = "Admin",
+            CreatedOn = DateTime.UtcNow
         };
-        _logger.LogInformation("Creating product : {Name}",
-                        request.ProductName);
-        await _unitOfWork.Products.AddAsync(product);
 
-        await _unitOfWork.SaveChangesAsync();
+        foreach (var item in request.Items)
+        {
+            product.Items.Add(new Item
+            {
+                Quantity = item.Quantity
+            });
+        }
+        try
+        {
+            await _unitOfWork.Products
+                .AddAsync(product);
 
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error occurred while creating product.");
+            throw;
+        }
         return product.Id;
     }
-
     public async Task UpdateAsync(int id, UpdateProductRequest request)
     {
         var product = await _unitOfWork.Products.GetByIdAsync(id);

@@ -27,7 +27,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IProductRepository, ProductRepository>();
-
+        //services.AddScoped<IItemRepository,
+        //           ItemRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddIdentityCore<ApplicationUser>(options =>
         {

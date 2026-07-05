@@ -11,6 +11,7 @@ using Microsoft.OpenApi.Models;
 using Serilog;
 using System.Text;
 using System.Reflection;
+using CRNProductManagement.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -133,6 +134,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 #region Seed Data
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    await SeedData.SeedAdminAsync(services);
+}
 
 //using (var scope = app.Services.CreateScope())
 //{

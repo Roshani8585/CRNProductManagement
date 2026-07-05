@@ -1,6 +1,7 @@
 ﻿using CRNProductManagement.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 namespace CRNProductManagement.Infrastructure.Data;
 
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
@@ -11,8 +12,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<Item> Items { get; set; }
 
-    public DbSet<Item> Items => Set<Item>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
@@ -22,5 +23,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(ApplicationDbContext).Assembly);
+        modelBuilder.Entity<Item>()
+    .HasOne(i => i.Product)
+    .WithMany(p => p.Items)
+    .HasForeignKey(i => i.ProductId)
+    .OnDelete(DeleteBehavior.Cascade);
     }
 }
